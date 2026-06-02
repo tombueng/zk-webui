@@ -1,0 +1,23 @@
+{
+  "interactiveLogin": false,
+  "httpServer": "NettyWrapper",
+  "tokenCallbacks": [
+    {
+      "issuerId": "entra",
+      "tokenExpiry": 3600,
+      "requestMappings": [
+        {
+          "requestParam": "grant_type",
+          "match": "authorization_code",
+          "claims": {
+            "sub": "e2e-admin",
+            "preferred_username": "e2e-admin@corp",
+            "name": "E2E Admin",
+            "email": "e2e-admin@corp",
+            "roles": ["ZKUI.Admin"]
+          }
+        }
+      ]
+    }
+  ]
+}

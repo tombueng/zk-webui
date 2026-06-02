@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="${title}">zk-webui</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+    <link rel="icon" th:href="@{/images/favicon.svg}" type="image/svg+xml"/>
+</head>
+<body>
+<header th:fragment="navbar" class="app-topbar">
+    <a class="app-brand" th:href="@{/home}">
+        <i class="bi bi-diagram-3-fill"></i><span>zk<span class="brand-accent">webui</span></span>
+    </a>
+    <nav class="app-nav">
+        <a th:href="@{/home}" th:classappend="${activeNav == 'home'} ? 'active'"><i class="bi bi-hdd-stack"></i> Explorer</a>
+        <a th:href="@{/history}" th:classappend="${activeNav == 'history'} ? 'active'"><i class="bi bi-clock-history"></i> History</a>
+        <a th:href="@{/monitor}" th:classappend="${activeNav == 'monitor'} ? 'active'"><i class="bi bi-activity"></i> Monitor</a>
+    </nav>
+    <div class="app-user">
+        <span class="user-chip" th:if="${authName}">
+            <i class="bi bi-person-circle"></i>
+            <span th:text="${authName}">user</span>
+            <span class="role-badge" th:classappend="${authRole == 'ADMIN'} ? 'role-admin' : 'role-user'"
+                  th:text="${authRole}">USER</span>
+        </span>
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button class="btn btn-sm btn-ghost" type="submit" id="logoutBtn" title="Sign out">
+                <i class="bi bi-box-arrow-right"></i>
+            </button>
+        </form>
+    </div>
+</header>
+
+<div th:fragment="flash">
+    <div th:if="${flashMsg}" class="app-flash alert alert-info alert-dismissible fade show" role="alert" id="flashMsg">
+        <i class="bi bi-info-circle"></i> <span th:text="${flashMsg}">message</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+</div>
+
+<script th:fragment="scripts" th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

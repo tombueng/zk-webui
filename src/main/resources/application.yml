@@ -1,0 +1,51 @@
+server:
+  port: 9090
+  servlet:
+    session:
+      timeout: 30m
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: zk-webui
+  thymeleaf:
+    cache: false
+  datasource:
+    url: jdbc:h2:mem:zkui;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+
+# Application (zkui) settings — see io.zkwebui.config.AppProperties
+zkui:
+  zk-server: ${ZKUI_ZK_SERVER:localhost:2181}
+  zk-session-timeout-ms: ${ZKUI_ZK_SESSION_TIMEOUT_MS:30000}
+  default-acl: ${ZKUI_DEFAULT_ACL:}
+  block-pwd-over-rest: ${ZKUI_BLOCK_PWD_OVER_REST:false}
+  scm-repo: ${ZKUI_SCM_REPO:}
+  scm-repo-path: ${ZKUI_SCM_REPO_PATH:}
+  login-message: ${ZKUI_LOGIN_MESSAGE:Sign in with your organization account.}
+  security:
+    roles-claim: ${ZKUI_ROLES_CLAIM:roles}
+    admin-role: ${ZKUI_ADMIN_ROLE:ZKUI.Admin}
+    user-role: ${ZKUI_USER_ROLE:ZKUI.User}
+    default-user-access: ${ZKUI_DEFAULT_USER_ACCESS:true}
+
+logging:
+  level:
+    io.zkwebui: INFO
+    org.apache.zookeeper: WARN
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

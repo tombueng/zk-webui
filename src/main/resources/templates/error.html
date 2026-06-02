@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Error · zk-webui')}"></head>
+<body>
+<div class="login-shell">
+    <div class="login-card text-center">
+        <div class="login-logo" style="background:rgba(255,107,107,0.12);border-color:rgba(255,107,107,0.3);color:#ff6b6b">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <h1 class="h4 mt-1" th:text="${status} ?: 'Error'">Error</h1>
+        <p class="text-secondary" th:text="${error}">Something went wrong.</p>
+        <p th:if="${message}" class="small text-secondary" th:text="${message}"></p>
+        <a class="btn btn-primary mt-2" th:href="@{/home}">Back to explorer</a>
+    </div>
+</div>
+</body>
+</html>

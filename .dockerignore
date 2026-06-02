@@ -1,0 +1,6 @@
+target/*
+!target/zk-webui.jar
+.git
+.idea
+*.iml
+/tmp

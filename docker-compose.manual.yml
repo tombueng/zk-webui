@@ -1,0 +1,7 @@
+# Override for manual browser testing: point OIDC at a hostname reachable from BOTH the app
+# container and your host browser (Docker Desktop provides host.docker.internal on both sides).
+# Usage: docker compose -f docker-compose.yml -f docker-compose.manual.yml up -d
+services:
+  app:
+    environment:
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_ENTRA_ISSUER_URI: "http://host.docker.internal:8888/entra"

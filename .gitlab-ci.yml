@@ -1,0 +1,70 @@
+# GitLab CI mirror of the GitHub workflow.
+# Requires a runner that allows docker-in-docker (privileged mode).
+stages:
+  - test
+  - e2e
+  - image
+
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""           # disable TLS so the CLI talks to dind over 2375
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+
+# Build + unit/integration tests (Testcontainers spins up ZooKeeper inside the dind daemon).
+test:
+  stage: test
+  image: eclipse-temurin:21-jdk
+  services:
+    - docker:27-dind
+  variables:
+    TESTCONTAINERS_HOST_OVERRIDE: docker
+    TESTCONTAINERS_RYUK_DISABLED: "true"
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .m2/repository
+  before_script:
+    - until docker info >/dev/null 2>&1; do sleep 1; done
+  script:
+    - ./mvnw -B verify
+  artifacts:
+    when: always
+    reports:
+      junit: target/surefire-reports/TEST-*.xml
+    paths:
+      - target/surefire-reports/
+    expire_in: 1 week
+
+# Full dockerized end-to-end suite (ZooKeeper + mock Entra ID + app + Selenium).
+e2e:
+  stage: e2e
+  image: docker:27
+  services:
+    - docker:27-dind
+  variables:
+    HOST: docker                   # published container ports are reachable at the dind host
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .m2/repository
+  before_script:
+    - apk add --no-cache openjdk21 curl bash docker-cli-compose
+    - until docker info >/dev/null 2>&1; do sleep 1; done
+  script:
+    - bash ./run-e2e.sh
+
+# Build the production image and push it to the GitLab Container Registry on the default branch.
+image:
+  stage: image
+  image: docker:27
+  services:
+    - docker:27-dind
+  before_script:
+    - until docker info >/dev/null 2>&1; do sleep 1; done
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - docker build -f Dockerfile.build -t "$CI_REGISTRY_IMAGE:latest" -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE:latest"
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

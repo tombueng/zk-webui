@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Monitor · zk-webui')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="page">
+    <h1 class="h5 mb-3"><i class="bi bi-activity"></i> ZooKeeper status</h1>
+    <div th:each="srv : ${servers}" class="card mb-3">
+        <div class="card-header"><i class="bi bi-hdd-network"></i> <span th:text="${srv.server()}">host:port</span></div>
+        <div class="card-body">
+            <h6 class="text-secondary text-uppercase small">stat</h6>
+            <pre class="p-2 mb-3" th:text="${srv.stat()}">stat</pre>
+            <h6 class="text-secondary text-uppercase small">envi</h6>
+            <pre class="p-2 mb-0" th:text="${srv.envi()}">envi</pre>
+        </div>
+    </div>
+    <div th:if="${servers.isEmpty()}" class="text-secondary">No servers configured.</div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

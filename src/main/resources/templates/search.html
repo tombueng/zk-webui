@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Search · zk-webui')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="page">
+    <div class="d-flex align-items-center mb-3">
+        <h1 class="h5 mb-0 me-auto">Search results
+            <small class="text-secondary" th:if="${searchStr}" th:text="'for &quot;' + ${searchStr} + '&quot;'"></small>
+        </h1>
+        <a class="btn btn-sm btn-outline-light" th:href="@{/home}"><i class="bi bi-arrow-left"></i> Back to explorer</a>
+    </div>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-dark table-striped mb-0 align-middle">
+                <thead>
+                <tr><th>Path</th><th>Name</th><th>Value</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="leaf : ${searchResult}">
+                    <td><a class="text-decoration-none" th:href="@{/home(zkPath=${leaf.path})}" th:text="${leaf.path}">/path</a></td>
+                    <td th:text="${leaf.name}">name</td>
+                    <td><code th:text="${leaf.strValue()}">value</code></td>
+                </tr>
+                <tr th:if="${searchResult.isEmpty()}"><td colspan="3" class="text-secondary">No matches found.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
