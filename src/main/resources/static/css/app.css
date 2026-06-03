@@ -163,6 +163,7 @@ code, pre, .path-chip, .leaf-value, .zk-tree {
     white-space: nowrap;
     display: inline-block;
     vertical-align: bottom;
+    text-transform: none;     /* ZooKeeper paths are case-sensitive — never uppercase them */
 }
 .badge-count {
     font-size: 0.72rem;
@@ -171,6 +172,7 @@ code, pre, .path-chip, .leaf-value, .zk-tree {
     border: 1px solid var(--border);
     border-radius: 999px;
     padding: 0.05rem 0.5rem;
+    text-transform: none;
 }
 
 .work-panes { flex: 1 1 auto; display: flex; min-height: 0; }
