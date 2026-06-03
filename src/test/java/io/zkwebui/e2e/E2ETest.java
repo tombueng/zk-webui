@@ -10,7 +10,6 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.logging.LogType;
 import org.openqa.selenium.logging.LoggingPreferences;
-import org.openqa.selenium.remote.CapabilityType;
 import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -47,7 +46,6 @@ class E2ETest {
                 "--disable-gpu", "--window-size=1400,900");
         LoggingPreferences logs = new LoggingPreferences();
         logs.enable(LogType.BROWSER, Level.ALL);
-        options.setCapability(CapabilityType.LOGGING_PREFS, logs);
         options.setCapability("goog:loggingPrefs", logs);
         driver = new RemoteWebDriver(URI.create(SELENIUM_URL + "/wd/hub").toURL(), options);
         wait = new WebDriverWait(driver, Duration.ofSeconds(30));
