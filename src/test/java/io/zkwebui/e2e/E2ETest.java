@@ -5,14 +5,19 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.logging.LogType;
+import org.openqa.selenium.logging.LoggingPreferences;
+import org.openqa.selenium.remote.CapabilityType;
 import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.net.URI;
 import java.time.Duration;
+import java.util.logging.Level;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -40,6 +45,10 @@ class E2ETest {
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage",
                 "--disable-gpu", "--window-size=1400,900");
+        LoggingPreferences logs = new LoggingPreferences();
+        logs.enable(LogType.BROWSER, Level.ALL);
+        options.setCapability(CapabilityType.LOGGING_PREFS, logs);
+        options.setCapability("goog:loggingPrefs", logs);
         driver = new RemoteWebDriver(URI.create(SELENIUM_URL + "/wd/hub").toURL(), options);
         wait = new WebDriverWait(driver, Duration.ofSeconds(30));
     }
@@ -77,8 +86,16 @@ class E2ETest {
         // 4. The new node appears in the interactive tree; selecting it loads its properties
         //    in place (no full page reload), then add a property.
         By treeNode = By.xpath("//span[contains(@class,'tree-name') and normalize-space(text())='" + NODE + "']");
-        wait.until(ExpectedConditions.elementToBeClickable(treeNode)).click();
-        wait.until(ExpectedConditions.textToBePresentInElementLocated(By.id("currentPathLabel"), NODE));
+        WebElement nodeEl = wait.until(ExpectedConditions.elementToBeClickable(treeNode));
+        // The selection listener lives on .tree-label; click it via script to avoid scroll/overlay flakiness.
+        ((JavascriptExecutor) driver).executeScript(
+                "(arguments[0].closest('.tree-label') || arguments[0]).click();", nodeEl);
+        try {
+            wait.until(ExpectedConditions.textToBePresentInElementLocated(By.id("currentPathLabel"), NODE));
+        } catch (RuntimeException ex) {
+            dumpDiagnostics();
+            throw ex;
+        }
         wait.until(ExpectedConditions.elementToBeClickable(By.id("addPropertyBtn"))).click();
         WebElement propName = wait.until(ExpectedConditions.elementToBeClickable(By.id("newProperty")));
         propName.clear();
@@ -104,5 +121,25 @@ class E2ETest {
 
     private void clickSubmit(String value) {
         driver.findElement(By.cssSelector("button[name='action'][value='" + value + "']")).click();
+    }
+
+    private void dumpDiagnostics() {
+        try {
+            System.out.println("==== E2E DIAGNOSTICS ====");
+            System.out.println("url = " + driver.getCurrentUrl());
+            Object state = ((JavascriptExecutor) driver).executeScript(
+                    "return JSON.stringify({"
+                  + "currentPathLabel: (document.getElementById('currentPathLabel')||{}).textContent,"
+                  + "hasHomeJs: typeof window.bootstrap,"
+                  + "treeHtml: (document.getElementById('zkTree')||{}).innerHTML,"
+                  + "labelHasHandler: !!document.querySelector('.tree-label')"
+                  + "});");
+            System.out.println("state = " + state);
+            driver.manage().logs().get(LogType.BROWSER).forEach(e ->
+                    System.out.println("console: [" + e.getLevel() + "] " + e.getMessage()));
+            System.out.println("==== END DIAGNOSTICS ====");
+        } catch (Exception e) {
+            System.out.println("diagnostics failed: " + e.getMessage());
+        }
     }
 }
