@@ -13,7 +13,7 @@ import org.testcontainers.utility.DockerImageName;
 public abstract class AbstractZkIntegrationTest {
 
     static final GenericContainer<?> ZOOKEEPER =
-            new GenericContainer<>(DockerImageName.parse("zookeeper:3.9.3"))
+            new GenericContainer<>(DockerImageName.parse("zookeeper:3.9.5"))
                     .withExposedPorts(2181)
                     .withEnv("ZOO_4LW_COMMANDS_WHITELIST", "*")
                     .waitingFor(Wait.forLogMessage(".*binding to port.*\\n", 1));

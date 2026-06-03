@@ -1,6 +1,6 @@
 services:
   zookeeper:
-    image: zookeeper:3.9.3
+    image: zookeeper:3.9.5
     environment:
       ZOO_4LW_COMMANDS_WHITELIST: "*"
     ports:
