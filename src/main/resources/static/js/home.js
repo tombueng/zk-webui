@@ -25,6 +25,7 @@
     const mainForm = document.getElementById('mainForm');
 
     let selectedPath = null;
+    let selectionSeq = 0; // guards against overlapping selectNode() calls racing each other
 
     // ---- helpers ---------------------------------------------------------------------------
 
@@ -152,19 +153,22 @@
 
     async function selectNode(path) {
         path = normalize(path);
+        const token = ++selectionSeq;
         selectedPath = path;
         spinner.classList.remove('d-none');
         try {
             const node = await expandTo(path);
+            if (token !== selectionSeq) return;   // a newer selection superseded us
             highlight(node);
-            if (node) await toggle(node, true); // clicking a node also expands it
+            if (node) await toggle(node, true);   // clicking a node also expands it
             const data = await fetchNode(path);
+            if (token !== selectionSeq) return;
             renderProperties(data);
             syncForm(path);
         } catch (e) {
-            leafBody.replaceChildren(emptyRow('Unable to load ' + path));
+            if (token === selectionSeq) leafBody.replaceChildren(emptyRow('Unable to load ' + path));
         } finally {
-            spinner.classList.add('d-none');
+            if (token === selectionSeq) spinner.classList.add('d-none');
         }
     }
 
