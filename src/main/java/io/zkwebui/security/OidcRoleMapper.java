@@ -3,12 +3,10 @@ package io.zkwebui.security;
 import io.zkwebui.config.AppProperties;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
-import org.springframework.security.oauth2.core.oidc.user.OidcUserAuthority;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
@@ -28,24 +26,6 @@ public class OidcRoleMapper {
 
     public OidcRoleMapper(AppProperties props) {
         this.props = props;
-    }
-
-    /** Maps already-resolved OIDC authorities (covers id-token + userinfo claims). */
-    public GrantedAuthoritiesMapper authoritiesMapper() {
-        return authorities -> {
-            Set<GrantedAuthority> mapped = new LinkedHashSet<>();
-            for (GrantedAuthority authority : authorities) {
-                if (authority instanceof OidcUserAuthority oidc) {
-                    Set<String> roles = new LinkedHashSet<>();
-                    roles.addAll(extractRoles(oidc.getIdToken().getClaims()));
-                    if (oidc.getUserInfo() != null) {
-                        roles.addAll(extractRoles(oidc.getUserInfo().getClaims()));
-                    }
-                    mapped.addAll(toAuthorities(roles));
-                }
-            }
-            return mapped;
-        };
     }
 
     /**

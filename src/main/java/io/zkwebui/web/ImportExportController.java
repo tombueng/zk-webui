@@ -14,9 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -111,10 +109,7 @@ public class ImportExportController {
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest req = HttpRequest.newBuilder(URI.create(url)).GET().build();
         HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-        try (BufferedReader ignored = new BufferedReader(new InputStreamReader(
-                new java.io.ByteArrayInputStream(resp.body().getBytes(StandardCharsets.UTF_8))))) {
-            return resp.body();
-        }
+        return resp.body();
     }
 
     private void audit(HttpServletRequest request, String summary) {

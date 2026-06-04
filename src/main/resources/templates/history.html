@@ -28,7 +28,7 @@
                     <td class="text-nowrap text-secondary" th:text="${#temporals.format(h.changeDate, 'yyyy-MM-dd HH:mm:ss')}">date</td>
                     <td th:text="${h.changeUser}">user</td>
                     <td class="text-secondary" th:text="${h.changeIp}">ip</td>
-                    <td><span th:utext="${h.changeSummary}">summary</span></td>
+                    <td><span th:text="${h.changeSummary}">summary</span></td>
                 </tr>
                 <tr th:if="${historyLst.isEmpty()}"><td colspan="4" class="text-secondary">No history records.</td></tr>
                 </tbody>
